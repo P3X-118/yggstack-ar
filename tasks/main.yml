@@ -17,6 +17,14 @@
     - name: Install Yggstack
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
 
+- name: Perform Yggstack configuration file creation command tasks
+  when: yggstack_enabled | bool
+  tags:
+    - create-config-yggstack
+  block:
+    - name: Run Yggstack with "genconf" option
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/genconf.yml"
+
 - name: Perform Yggstack uninstallation tasks
   when: not yggstack_enabled | bool
   tags:

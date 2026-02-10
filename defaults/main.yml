@@ -98,6 +98,8 @@ yggstack_systemd_wanted_services_list_default: []
 yggstack_systemd_wanted_services_list_auto: []
 yggstack_systemd_wanted_services_list_custom: []
 
+yggstack_config_filename: yggdrasil.conf
+
 # Specify the timezone
 yggstack_environment_variables_tz: UTC
 

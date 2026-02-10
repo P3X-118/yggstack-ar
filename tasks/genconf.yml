@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2023 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+# The command to create yggdrasil.conf: ansible-playbook -i inventory/hosts setup.yml --tags=create-config-yggstack
+
+- name: Check existence of Yggstack configuration file
+  ansible.builtin.stat:
+    path: "{{ yggstack_data_path }}/{{ yggstack_config_filename }}"
+  register: yggstack_conf_stat
+
+- name: Notify if Yggstack configuration file exists
+  when: yggstack_conf_stat.stat.exists | bool
+  ansible.builtin.set_fact:
+    devture_playbook_runtime_messages_list: |
+      {{
+        devture_playbook_runtime_messages_list | default([])
+        +
+        [
+          "Your Yggstack configuration file already exists at `" + yggstack_data_path + "/" + yggstack_config_filename + "`. Edit the file or you can remove it if it is no longer needed."
+        ]
+      }}
+
+- name: Run if Yggstack configuration file does not exist
+  when: "not yggstack_conf_stat.stat.exists | bool"
+  block:
+    - name: Run Yggstack with "genconf" option
+      ansible.builtin.command:
+        cmd: |-
+          {{ devture_systemd_docker_base_host_command_docker }} run --rm
+          --user={{ yggstack_uid }}:{{ yggstack_gid }}
+          {{ yggstack_container_image }}
+          -genconf
+      register: result
+      changed_when: result.rc == 0
+
+    - name: Ensure Yggstack configuration file is created
+      ansible.builtin.copy:
+        dest: "{{ yggstack_data_path }}/{{ yggstack_config_filename }}"
+        content: "{{ result.stdout }}"
+        mode: "0644"
+        owner: "{{ yggstack_uid }}"
+        group: "{{ yggstack_gid }}"
+      when: result.rc == 0
