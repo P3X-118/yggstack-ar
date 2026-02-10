@@ -5,12 +5,12 @@ SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
 SPDX-License-Identifier: MIT
 #}
 
-# This is the default config file for Ergo.
+# This is the default config file for Yggstack.
 # It contains recommended defaults for all settings, including some behaviors
 # that differ from conventional ircd+services setups. See traditional.yaml
 # for a config with more "mainstream" behavior.
 #
-# If you are setting up a new Ergo server, you should copy this file
+# If you are setting up a new Yggstack server, you should copy this file
 # to a new one named 'ircd.yaml', then look through the file to see which
 # settings you want to customize. If you don't understand a setting, or
 # aren't sure what behavior you want, most of the defaults are fine
@@ -32,25 +32,25 @@ SPDX-License-Identifier: MIT
 # network configuration
 network:
     # name of the network
-    name: {{ ergo_config_network_name }}
+    name: {{ yggstack_config_network_name }}
 
 # server configuration
 server:
     # server name
-    name: {{ ergo_config_server_name }}
+    name: {{ yggstack_config_server_name }}
 
     # addresses to listen on
     listeners:
         # The standard plaintext port for IRC is 6667. Allowing plaintext over the
         # public Internet poses serious security and privacy issues. Accordingly,
         # we recommend using plaintext only on local (loopback) interfaces:
-{% if not ergo_container_labels_traefik_enabled %}
+{% if not yggstack_container_labels_traefik_enabled %}
         "127.0.0.1:6667": # (loopback ipv4, localhost-only)
         "[::1]:6667":     # (loopback ipv6, localhost-only)
 {% endif %}
         # If you need to serve plaintext on public interfaces, comment out the above
         # two lines and uncomment the line below (which listens on all interfaces):
-{% if ergo_container_labels_traefik_enabled %}
+{% if yggstack_container_labels_traefik_enabled %}
         ":6667":
 {% endif %}
         # Alternately, if you have a TLS certificate issued by a recognized CA,
@@ -58,14 +58,14 @@ server:
         # "redirects" to the TLS port, but doesn't allow chat. See the manual
         # for details.
 
-{% if ergo_config_server_listeners_standard_tls_cert != '' or not ergo_container_labels_traefik_enabled %}
+{% if yggstack_config_server_listeners_standard_tls_cert != '' or not yggstack_container_labels_traefik_enabled %}
         # The standard SSL/TLS port for IRC is 6697. This will listen on all interfaces:
         ":6697":
             # this is a standard TLS configuration with a single certificate;
             # see the manual for instructions on how to configure SNI
             tls:
-                cert: {{ ergo_config_server_listeners_standard_tls_cert }}
-                key: {{ ergo_config_server_listeners_standard_tls_key }}
+                cert: {{ yggstack_config_server_listeners_standard_tls_cert }}
+                key: {{ yggstack_config_server_listeners_standard_tls_key }}
             # 'proxy' should typically be false. It's for cloud load balancers that
             # always send a PROXY protocol header ahead of the connection. See the
             # manual ("Reverse proxies") for more details.
@@ -75,12 +75,12 @@ server:
 {% endif %}
 
         # Example of a Unix domain socket for proxying:
-        # "/tmp/ergo_sock":
+        # "/tmp/yggstack_sock":
 
         # Example of a Tor listener: any connection that comes in on this listener will
         # be considered a Tor connection. It is strongly recommended that this listener
         # *not* be on a public interface --- it should be on 127.0.0.0/8 or unix domain:
-        # "/hidden_service_sockets/ergo_tor_sock":
+        # "/hidden_service_sockets/yggstack_tor_sock":
         #     tor: true
 
         # Example of a WebSocket listener:
@@ -134,14 +134,14 @@ server:
 
     websockets:
         # Restrict the origin of WebSocket connections by matching the "Origin" HTTP
-        # header. This setting causes ergo to reject websocket connections unless
+        # header. This setting causes yggstack to reject websocket connections unless
         # they originate from a page on one of the whitelisted websites in this list.
         # This prevents malicious websites from making their visitors connect to your
-        # ergo instance without their knowledge. An empty list means there are no
+        # yggstack instance without their knowledge. An empty list means there are no
         # restrictions.
         allowed-origins:
-            # - "https://ergo.chat"
-            # - "https://*.ergo.chat"
+            # - "https://yggstack.chat"
+            # - "https://*.yggstack.chat"
 
     # casemapping controls what kinds of strings are permitted as identifiers (nicknames,
     # channel names, account names, etc.), and how they are normalized for case.
@@ -182,12 +182,12 @@ server:
     # 'password' allows you to require a global, shared password (the IRC `PASS` command)
     # to connect to the server. for operator passwords, see the `opers` section of the
     # config. for a more secure way to create a private server, see the `require-sasl`
-    # section. you must hash the password with `ergo genpasswd`, then enter the hash here:
-    password: {{ ergo_config_server_password }}
+    # section. you must hash the password with `yggstack genpasswd`, then enter the hash here:
+    password: {{ yggstack_config_server_password }}
 
     # motd filename
     # if you change the motd, you should move it to ircd.motd
-    motd: ergo.motd
+    motd: yggstack.motd
 
     # motd formatting codes
     # if this is true, the motd is escaped using formatting codes like $c, $b, and $i
@@ -223,7 +223,7 @@ server:
     # connection limits and throttling exemption lists.
     proxy-allowed-from:
         - localhost
-{% if ergo_config_proxy_enabled %}
+{% if yggstack_config_proxy_enabled %}
         - "172.17.0.0/16"
         - "172.18.0.0/16"
         - "172.19.0.0/16"
@@ -243,7 +243,7 @@ server:
             # (comment this out to use passwords only)
             certfp: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
 
-            # password the gateway uses to connect, made with `ergo genpasswd`
+            # password the gateway uses to connect, made with `yggstack genpasswd`
             password: "$2a$04$abcdef0123456789abcdef0123456789abcdef0123456789abcde"
 
             # IPs/CIDRs that can use this webirc command
@@ -254,7 +254,7 @@ server:
                 # - "192.168.10.1/24"
 
             # whether to accept the hostname parameter on the WEBIRC line as the IRC hostname
-            # (the default/recommended Ergo configuration will use cloaks instead)
+            # (the default/recommended Yggstack configuration will use cloaks instead)
             accept-hostname: false
 
     # maximum length of clients' sendQ in bytes
@@ -265,7 +265,7 @@ server:
     compatibility:
         # many clients require that the final parameter of certain messages be an
         # RFC1459 trailing parameter, i.e., prefixed with :, whether or not this is
-        # actually required. this forces Ergo to send those parameters
+        # actually required. this forces Yggstack to send those parameters
         # as trailings. this is recommended unless you're testing clients for conformance;
         # defaults to true when unset for that reason.
         force-trailing: true
@@ -278,7 +278,7 @@ server:
 
         # traditionally, IRC servers will truncate and send messages that are
         # too long to be relayed intact. this behavior can be disabled by setting
-        # allow-truncation to false, in which case Ergo will reject the message
+        # allow-truncation to false, in which case Yggstack will reject the message
         # and return an error to the client. (note that this option defaults to true
         # when unset.)
         allow-truncation: false
@@ -306,7 +306,7 @@ server:
         # IPs/networks which are exempted from connection limits
         exempted:
             - "localhost"
-{% if ergo_config_proxy_enabled %}
+{% if yggstack_config_proxy_enabled %}
             - "172.17.0.0/16"
             - "172.18.0.0/16"
             - "172.19.0.0/16"
@@ -364,7 +364,7 @@ server:
     # If you disable this, you should probably enable lookup-hostnames in its place.
     ip-cloaking:
         # whether to enable IP cloaking
-        enabled: {{ ergo_config_server_ipcloaking_enabled | to_json }}
+        enabled: {{ yggstack_config_server_ipcloaking_enabled | to_json }}
 
         # whether to use these cloak settings (specifically, `netname` and `num-bits`)
         # to produce unique hostnames for always-on clients. you can enable this even if
@@ -374,7 +374,7 @@ server:
 
         # fake TLD at the end of the hostname, e.g., pwbs2ui4377257x8.irc
         # you may want to use your network name here
-        netname: "{{ ergo_config_server_ipcloaking_netname }}"
+        netname: "{{ yggstack_config_server_ipcloaking_netname }}"
 
         # the cloaked hostname is derived only from the CIDR (most significant bits
         # of the IP address), up to a configurable number of bits. this is the
@@ -404,10 +404,10 @@ server:
     # 10 seconds when unset.
     oper-throttle: 10s
 
-    # Ergo will write files to disk under certain circumstances, e.g.,
+    # Yggstack will write files to disk under certain circumstances, e.g.,
     # CPU profiling or data export. by default, these files will be written
     # to the working directory. set this to customize:
-    #output-path: "/home/ergo/out"
+    #output-path: "/home/yggstack/out"
 
     # the hostname used by "services", e.g., NickServ, defaults to "localhost",
     # e.g., `NickServ!NickServ@localhost`. uncomment this to override:
@@ -423,12 +423,12 @@ server:
     suppress-lusers: false
 
     # publish additional key-value pairs in ISUPPORT (the 005 numeric).
-    # keys that collide with a key published by Ergo will be silently ignored.
+    # keys that collide with a key published by Yggstack will be silently ignored.
     additional-isupport:
         #"draft/FILEHOST": "https://example.com/filehost"
         #"draft/bazbat": "" # empty string means no value
 
-    # optionally map command alias names to existing ergo commands. most deployments
+    # optionally map command alias names to existing yggstack commands. most deployments
     # should ignore this.
     #command-aliases:
         #"UMGEBUNG": "AMBIANCE"
@@ -442,7 +442,7 @@ accounts:
     registration:
         # can users register new accounts for themselves? if this is false, operators with
         # the `accreg` capability can still create accounts with `/NICKSERV SAREGISTER`
-        enabled: {{ ergo_config_accounts_registration_enabled | to_json }}
+        enabled: {{ yggstack_config_accounts_registration_enabled | to_json }}
 
         # can users use the REGISTER command to register before fully connecting?
         allow-before-connect: true
@@ -518,11 +518,11 @@ accounts:
     # command) and SASL password. if this option is set to true, a client that
     # successfully authenticates with SASL will not be required to send
     # PASS as well, so it can be configured to authenticate with SASL only.
-    skip-server-password: {{ ergo_config_accounts_skipserverpassword | to_json }}
+    skip-server-password: {{ yggstack_config_accounts_skipserverpassword | to_json }}
 
     # enable login to accounts via the PASS command, e.g., PASS account:password
     # this is useful for compatibility with old clients that don't support SASL
-    login-via-pass-command: {{ ergo_config_accounts_loginviapasscommand | to_json }}
+    login-via-pass-command: {{ yggstack_config_accounts_loginviapasscommand | to_json }}
 
     # advertise the SCRAM-SHA-256 authentication method. set to false in case of
     # compatibility issues with certain clients:
@@ -590,7 +590,7 @@ accounts:
         # nickname after the initial connection is complete
         forbid-anonymous-nick-changes: false
 
-    # multiclient controls whether Ergo allows multiple connections to
+    # multiclient controls whether Yggstack allows multiple connections to
     # attach to the same client/nickname identity; this is part of the
     # functionality traditionally provided by a bouncer like ZNC
     multiclient:
@@ -621,7 +621,7 @@ accounts:
     # hostname/IP) by the HostServ service
     vhosts:
         # are vhosts enabled at all?
-        enabled: {{ ergo_config_accounts_vhosts_enabled | to_json }}
+        enabled: {{ yggstack_config_accounts_vhosts_enabled | to_json }}
 
         # maximum length of a vhost
         max-length: 64
@@ -663,7 +663,7 @@ accounts:
         introspection-url: "https://example.com/api/oidc/introspection"
         introspection-timeout: 10s
         # omit for auth method `none`; required for auth method `client_secret_basic`:
-        client-id: "ergo"
+        client-id: "yggstack"
         client-secret: "4TA0I7mJ3fUUcW05KJiODg"
 
     # support for login via JWT bearer tokens
@@ -693,7 +693,7 @@ channels:
     # +n is no-external-messages, +t is op-only-topic,
     # +C is no CTCPs (besides ACTION)
     # see  /QUOTE HELP cmodes  for more channel modes
-    default-modes: {{ ergo_config_channels_defaultmodes }}
+    default-modes: {{ yggstack_config_channels_defaultmodes }}
 
     # how many channels can a client be in at once?
     max-channels-per-client: 100
@@ -705,11 +705,11 @@ channels:
     # channel registration - requires an account
     registration:
         # can users register new channels?
-        enabled: {{ ergo_config_channels_registration_enabled | to_json }}
+        enabled: {{ yggstack_config_channels_registration_enabled | to_json }}
 
         # restrict new channel registrations to operators only?
         # (operators can then transfer channels to regular users using /CS TRANSFER)
-        operator-only: {{ ergo_config_channels_registration_operatoronly | to_json }}
+        operator-only: {{ yggstack_config_channels_registration_operatoronly | to_json }}
 
         # how many channels can each account register?
         max-channels-per-account: 15
@@ -775,7 +775,7 @@ oper-classes:
 # ircd operators
 opers:
     # default operator named 'admin'; log in with /OPER admin <password>
-    {{ ergo_config_opers_adminname }}:
+    {{ yggstack_config_opers_adminname }}:
         # which capabilities this oper has access to
         class: "server-admin"
 
@@ -797,8 +797,8 @@ opers:
         # operators can be authenticated either by password (with the /OPER command),
         # or by certificate fingerprint, or both. if a password hash is set, then a
         # password is required to oper up (e.g., /OPER dan mypassword). to generate
-        # the hash, use `ergo genpasswd`.
-        password: "{{ ergo_config_opers_admin_password }}"
+        # the hash, use `yggstack genpasswd`.
+        password: "{{ yggstack_config_opers_admin_password }}"
 
         # if a SHA-256 certificate fingerprint is configured here, then it will be
         # required to /OPER. if you comment out the password hash above, then you can
@@ -847,7 +847,7 @@ logging:
         type: "* -userinput -useroutput"
 
         # one of: debug info warn error
-        level: {{ ergo_config_logging_level }}
+        level: {{ yggstack_config_logging_level }}
     #-
     #   # example of a file log that avoids logging IP addresses
     #   method: file
@@ -857,7 +857,7 @@ logging:
 
 # debug options
 debug:
-    # when enabled, Ergo will attempt to recover from certain kinds of
+    # when enabled, Yggstack will attempt to recover from certain kinds of
     # client-triggered runtime errors that would normally crash the server.
     # this makes the server more resilient to DoS, but could result in incorrect
     # behavior. deployments that would prefer to "start from scratch", e.g., by
@@ -871,7 +871,7 @@ debug:
     # set to `null`, "", leave blank, or omit to disable
     # pprof-listener: "localhost:6060"
 
-# lock file preventing multiple instances of Ergo from accidentally being
+# lock file preventing multiple instances of Yggstack from accidentally being
 # started at once. comment out or set to the empty string ("") to disable.
 # this path is relative to the working directory; if your datastore.path
 # is absolute, you should use an absolute path here as well.
@@ -889,14 +889,14 @@ datastore:
 
     # connection information for MySQL (currently only used for persistent history):
     mysql:
-        enabled: {{ ergo_config_datastore_mysql_enabled | to_json }}
-        host: {{ ergo_database_mysql_hostname }}
-        port: {{ ergo_database_mysql_port }}
+        enabled: {{ yggstack_config_datastore_mysql_enabled | to_json }}
+        host: {{ yggstack_database_mysql_hostname }}
+        port: {{ yggstack_database_mysql_port }}
         # if socket-path is set, it will be used instead of host:port
         #socket-path: "/var/run/mysqld/mysqld.sock"
-        user: {{ ergo_database_mysql_username }}
-        password: {{ ergo_database_mysql_password }}
-        history-database: {{ ergo_database_name_history }}
+        user: {{ yggstack_database_mysql_username }}
+        password: {{ yggstack_database_mysql_password }}
+        history-database: {{ yggstack_database_name_history }}
         timeout: 3s
         max-conns: 4
         # this may be necessary to prevent middleware from closing your connections:
@@ -909,7 +909,7 @@ languages:
 
     # default language to use for new clients
     # 'en' is the default English language in the code
-    default: {{ ergo_config_languages_default }}
+    default: {{ yggstack_config_languages_default }}
 
     # which directory contains our language files
     path: /ircd-bin/languages
@@ -958,7 +958,7 @@ limits:
 # fakelag: prevents clients from spamming commands too rapidly
 fakelag:
     # whether to enforce fakelag
-    enabled: {{ ergo_config_fakelag_enabled | to_json }}
+    enabled: {{ yggstack_config_fakelag_enabled | to_json }}
 
     # time unit for counting command rates
     window: 1s
@@ -989,7 +989,7 @@ fakelag:
 roleplay:
     # are roleplay commands enabled at all? (channels and clients still have to
     # opt in individually with the +E mode)
-    enabled: {{ ergo_config_roleplay_enabled | to_json }}
+    enabled: {{ yggstack_config_roleplay_enabled | to_json }}
 
     # require the "roleplay" oper capability to send roleplay messages?
     require-oper: false
@@ -1032,7 +1032,7 @@ history:
     # across server restarts. however, you may want to understand how message
     # history interacts with the GDPR and/or any data privacy laws that apply
     # in your country and the countries of your users.
-    enabled: {{ ergo_config_history_enabled | to_json }}
+    enabled: {{ yggstack_config_history_enabled | to_json }}
 
     # how many channel-specific events (messages, joins, parts) should be tracked per channel?
     channel-length: 2048
@@ -1086,10 +1086,10 @@ history:
     # size limits above (`channel-length`, `client-length`, etc.); persistent
     # history has no limits other than those imposed by expire-time.
     persistent:
-        enabled: {{ ergo_config_history_persistent_enabled | to_json }}
+        enabled: {{ yggstack_config_history_persistent_enabled | to_json }}
 
         # store unregistered channel messages in the persistent database?
-        unregistered-channels: {{ ergo_config_history_persistent_unregisteredchannels | to_json }}
+        unregistered-channels: {{ yggstack_config_history_persistent_unregisteredchannels | to_json }}
 
         # for a registered channel, the channel owner can potentially customize
         # the history storage setting. as the server operator, your options are
@@ -1182,7 +1182,7 @@ api:
         #key: privkey.pem
     # one or more static bearer tokens accepted for HTTP bearer authentication.
     # these must be strong, unique, high-entropy printable ASCII strings.
-    # to generate a new token, use `ergo gentoken` or:
+    # to generate a new token, use `yggstack gentoken` or:
     # python3 -c "import secrets; print(secrets.token_urlsafe(32))"
     bearer-tokens:
         - "example"

@@ -4,24 +4,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ---
-- name: Perform Ergo installation tasks
-  when: ergo_enabled | bool
+- name: Perform Yggstack installation tasks
+  when: yggstack_enabled | bool
   tags:
     - setup-all
-    - setup-ergo
+    - setup-yggstack
     - install-all
-    - install-ergo
+    - install-yggstack
   block:
-    - name: Validate Ergo configuration
+    - name: Validate Yggstack configuration
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
-    - name: Install Ergo
+    - name: Install Yggstack
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
 
-- name: Perform Ergo uninstallation tasks
-  when: not ergo_enabled | bool
+- name: Perform Yggstack uninstallation tasks
+  when: not yggstack_enabled | bool
   tags:
     - setup-all
-    - setup-ergo
+    - setup-yggstack
   block:
-    - name: Uninstall Ergo
+    - name: Uninstall Yggstack
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall.yml"

@@ -2,9 +2,9 @@
 galaxy_info:
   author: Suguru Hirahara
   company: progressiv
-  role_name: ergo
+  role_name: yggstack
   namespace: progressiv
-  description: Ergo
+  description: Yggstack
   platforms:
     - name: Debian
       versions:
