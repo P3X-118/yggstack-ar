@@ -73,3 +73,14 @@
     src: "{{ role_path }}/templates/systemd/yggstack.service.j2"
     dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ yggstack_identifier }}.service"
     mode: "0644"
+
+- name: Check existence of Yggstack configuration file
+  ansible.builtin.stat:
+    path: "{{ yggstack_data_path }}/{{ yggstack_config_filename }}"
+  register: yggstack_conf_stat
+
+- name: Run if Yggstack configuration file does not exist
+  when: "not yggstack_conf_stat.stat.exists | bool"
+  block:
+    - name: Run Yggstack with "genconf" option
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/genconf.yml"
