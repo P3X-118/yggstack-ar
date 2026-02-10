@@ -32,11 +32,6 @@
         - env
         - labels
 
-    - name: Ensure Yggstack image source files path does not exist
-      ansible.builtin.file:
-        path: "{{ yggstack_container_image_self_build_src_files_path }}"
-        state: absent
-
     - name: Ensure Yggstack local data path does not exist if empty
       ansible.builtin.command:
         cmd: "rmdir {{ yggstack_data_path }}"

@@ -8,7 +8,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ---
-# Project source code URL: https://github.com/yggstackchat/yggstack
+# Project source code URL: https://github.com/yggdrasil-network/yggstack
 
 yggstack_enabled: true
 
@@ -16,8 +16,8 @@ yggstack_identifier: yggstack
 yggstack_base_path: "/{{ yggstack_identifier }}"
 yggstack_data_path: "{{ yggstack_base_path }}/data"
 
-# renovate: datasource=docker depName=ghcr.io/yggstackchat/yggstack
-yggstack_version: v2.17.0
+# renovate: datasource=docker depName=ghcr.io/yggdrasil-network/yggstack
+yggstack_version: trunk
 
 yggstack_uid: ""
 yggstack_gid: ""
@@ -25,18 +25,13 @@ yggstack_gid: ""
 # The hostname at which Yggstack is served.
 yggstack_hostname: ""
 
-yggstack_container_image: "{{ yggstack_container_image_registry_prefix }}yggstackchat/yggstack:{{ yggstack_container_image_tag }}"
+yggstack_container_image: "{{ yggstack_container_image_registry_prefix }}yggdrasil-network/yggstack:{{ yggstack_container_image_tag }}"
 yggstack_container_image_tag: "{{ yggstack_version }}"
 yggstack_container_image_registry_prefix: "{{ yggstack_container_image_registry_prefix_upstream }}"
 yggstack_container_image_registry_prefix_upstream: "{{ yggstack_container_image_registry_prefix_upstream_default }}"
 yggstack_container_image_registry_prefix_upstream_default: ghcr.io/
 yggstack_container_image_force_pull: "{{ yggstack_container_image.endswith(':latest') }}"
-
-yggstack_container_image_self_build: false
-yggstack_container_image_self_build_name: "yggstackchat/yggstack:{{ yggstack_container_image_self_build_repo_version }}"
-yggstack_container_image_self_build_repo: "https://github.com/yggstackchat/yggstack.git"
-yggstack_container_image_self_build_repo_version: "{{ yggstack_version if yggstack_version != 'latest' else 'main' }}"
-yggstack_container_image_self_build_src_files_path: "{{ yggstack_base_path }}/docker-src"
+# TODO: add tasks to self-build the image
 
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 yggstack_container_network: "{{ yggstack_identifier }}"
