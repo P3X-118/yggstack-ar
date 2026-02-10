@@ -86,6 +86,13 @@ yggstack_container_extra_arguments: "{{ yggstack_container_extra_arguments_auto 
 yggstack_container_extra_arguments_auto: []
 yggstack_container_extra_arguments_custom: []
 
+# A list of extra arguments to pass to the Yggstack process
+yggstack_process_extra_arguments: "{{ yggstack_process_extra_arguments_default + yggstack_process_extra_arguments_auto + yggstack_process_extra_arguments_custom }}"
+yggstack_process_extra_arguments_default:
+  - -useconffile /etc/yggdrasil/{{ yggstack_config_filename }}
+yggstack_process_extra_arguments_auto: []
+yggstack_process_extra_arguments_custom: []
+
 # List of systemd services that the Yggstack systemd service depends on
 yggstack_systemd_required_services_list: "{{ yggstack_systemd_required_services_list_default + yggstack_systemd_required_services_list_auto + yggstack_systemd_required_services_list_custom }}"
 yggstack_systemd_required_services_list_default: "{{ [devture_systemd_docker_base_docker_service_name] if devture_systemd_docker_base_docker_service_name else [] }}"

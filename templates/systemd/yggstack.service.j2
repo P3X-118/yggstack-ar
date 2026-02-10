@@ -43,7 +43,8 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       {% for arg in yggstack_container_extra_arguments %}
       {{ arg }} \
       {% endfor %}
-      {{ yggstack_container_image }}
+      {{ yggstack_container_image }} \
+      {{ yggstack_process_extra_arguments | join(' ') }}
 
 {% for network in yggstack_container_additional_networks %}
 ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} network connect {{ network }} {{ yggstack_identifier }}
