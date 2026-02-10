@@ -22,9 +22,6 @@ yggstack_version: trunk
 yggstack_uid: ""
 yggstack_gid: ""
 
-# The hostname at which Yggstack is served.
-yggstack_hostname: ""
-
 yggstack_container_image: "{{ yggstack_container_image_registry_prefix }}yggdrasil-network/yggstack:{{ yggstack_container_image_tag }}"
 yggstack_container_image_tag: "{{ yggstack_version }}"
 yggstack_container_image_registry_prefix: "{{ yggstack_container_image_registry_prefix_upstream }}"
@@ -64,13 +61,12 @@ yggstack_container_additional_volumes_custom: []
 # See `../templates/labels.j2` for details.
 #
 # To inject your own other container labels, see `yggstack_container_labels_additional_labels_custom`.
-yggstack_container_labels_traefik_enabled: true
+yggstack_container_labels_traefik_enabled: false
 yggstack_container_labels_traefik_docker_network: "{{ yggstack_container_network }}"
-yggstack_container_labels_traefik_hostname: "{{ yggstack_hostname }}"
-yggstack_container_labels_traefik_rule: "HostSNI(`{{ yggstack_container_labels_traefik_hostname }}`)"
+yggstack_container_labels_traefik_rule: "HostSNI(`*`)"
 yggstack_container_labels_traefik_priority: 0
-yggstack_container_labels_traefik_entrypoints: irc-secure
-yggstack_container_labels_traefik_tls: "{{ yggstack_container_labels_traefik_entrypoints != 'irc' }}"
+yggstack_container_labels_traefik_entrypoints: yggstack
+yggstack_container_labels_traefik_tls: false
 yggstack_container_labels_traefik_tls_certResolver: default  # noqa var-naming
 
 # yggstack_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
