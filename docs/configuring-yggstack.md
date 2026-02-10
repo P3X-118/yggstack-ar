@@ -24,12 +24,6 @@ Yggstack is a modern IRCd (IRC server software) written in Go.
 
 See the project's [documentation](https://yggstack.chat/about) to learn what Yggstack does and why it might be useful to you.
 
-## Prerequisites
-
-To enable persistent message history function you can use a [MySQL](https://www.mysql.com/) compatible database server.
-
-If you are looking for an Ansible role for [MariaDB](https://mariadb.org/), you can check out [this role (ansible-role-mariadb)](https://github.com/mother-of-all-self-hosting/ansible-role-mariadb) maintained by the [Mother-of-All-Self-Hosting (MASH)](https://github.com/mother-of-all-self-hosting) team.
-
 ## Adjusting the playbook configuration
 
 To enable Yggstack with this role, add the following configuration to your `vars.yml` file.
@@ -50,100 +44,6 @@ yggstack_enabled: true
 # /yggstack                                                            #
 #                                                                      #
 ########################################################################
-```
-
-### Set the hostname
-
-To enable Yggstack you need to set the hostname as well. To do so, add the following configuration to your `vars.yml` file. Make sure to replace `example.com` with your own value.
-
-```yaml
-yggstack_hostname: "example.com"
-```
-
-After adjusting the hostname, make sure to adjust your DNS records to point the domain to your server.
-
-### Set the network's name
-
-It is also necessary to specify the name of the network in a human-readable name that identifies your network by adding the following configuration to your `vars.yml` file. Make sure not to include white space or special characters.
-
-```yaml
-yggstack_config_network_name: YOUR_NETWORK_NAME_HERE
-```
-
-### Configuring the valid TLS certificate
-
-By default Yggstack allows only SSL/TLS connection, and generates a self-signed TLS certificate for it. For the prodution environment it is recommended to set the valid certificate obtained from certificate authorities.
-
-If Traefik is enabled for the container with `yggstack_container_labels_traefik_enabled`, the TLS certificate is automatically retrieved from [Let's Encrypt](https://letsencrypt.org/) using the Traefik's certificates resolver.
-
-If you wish to use your own certificate, you can specify the certificate's path to the variables as below after mounting it onto the container:
-
-```yaml
-yggstack_config_server_listeners_standard_tls_cert: CERTIFICATE_FILE_HERE
-
-yggstack_config_server_listeners_standard_tls_key: PRIVATE_KEY_FILE_HERE
-```
-
-To use the self-signed certificate, set `fullchain.pem` to the variable for the certificate file and `privkey.pem` for the private key file, respectively.
-
-### Setting server's password
-
-You can also specify the shared password (the IRC `PASS` command) used to connect to the server:
-
-```yaml
-yggstack_config_server_password: HASHED_PASSWORD_HERE
-```
-
-The hashed password can be generated from the plain one by running `htpasswd -nbB '' PLAIN_PASSWORD_HERE | tr -d ':\n'`.
-
-### Setting an operator's password
-
-To set a password for an IRC operator ("oper", "ircop") to perform administrative actions, you can generate a hashed password in the same way as above and specify it to the variable on your `vars.yml` file:
-
-```yaml
-yggstack_config_opers_admin_password: OPERS_HASHED_PASSWORD_HERE
-```
-
-By default it configures the operator named `admin`, and you will be able to log in with `/OPER admin OPERS_PASSWORD_HERE`.
-
-See [this section](https://github.com/yggstackchat/yggstack/blob/master/docs/MANUAL.md#becoming-an-operator) on the manual for details.
-
-### Allowing / disallowing account registration
-
-By default the role is configured to disable users from registering new accounts. You can allow it by adding the following configuration to your `vars.yml` file:
-
-```yaml
-yggstack_config_accounts_registration_enabled: true
-```
-
-### Enabling / disabling messages history
-
-The Yggstack instance does not store message history by default. You can enable the history function by adding the following configuration to your `vars.yml` file:
-
-```yaml
-yggstack_config_history_enabled: true
-```
-
-Note that it stores message history in RAM only, and the history does not persist across server restarts.
-
-By connecting Yggstack to the MySQL server it becomes possible for Yggstack to store it in the persistent database. To have the Yggstack instance use your MySQL-compatible database server as the persistent database, add the following configuration to your `vars.yml` file.
-
->[!NOTE]
-> Before enabling this function, please make sure to understand its consequence from the viewpoint of laws like GDPR.
-
-```yaml
-# Enable storing messages in a persistent database for later playback
-yggstack_config_history_persistent_enabled: true
-
-# Save persistent history to a MySQL database
-yggstack_config_datastore_mysql_enabled: true
-
-# Specify the database configuration
-yggstack_database_mysql_hostname: YOUR_MYSQL_SERVER_HOSTNAME_HERE
-yggstack_database_mysql_port: YOUR_MYSQL_SERVER_PORT_HERE
-yggstack_database_mysql_username: YOUR_MYSQL_SERVER_USERNAME_HERE
-yggstack_database_mysql_password: YOUR_MYSQL_SERVER_PASSWORD_HERE
-yggstack_database_name_history: YOUR_MYSQL_SERVER_DATABASE_NAME_HERE
 ```
 
 ### Extending the configuration

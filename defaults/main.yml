@@ -41,16 +41,8 @@ yggstack_container_network: "{{ yggstack_identifier }}"
 # Takes an "<ip>:<port>" or "<port>" value (e.g. "127.0.0.1:2586"), or empty string to not expose.
 yggstack_container_tcp_host_bind_port: ""
 
-# Specify how the container publishes its TCP port (as defined by `yggstack_container_tcp_tls_port`).
-#
-# Takes an "<ip>:<port>" or "<port>" value (e.g. "127.0.0.1:2586"), or empty string to not expose.
-yggstack_container_tcp_tls_host_bind_port: "{{ yggstack_container_tcp_tls_port }}"
-
 # The port number in the container
-yggstack_container_tcp_port: 6667
-
-# The port number in the container
-yggstack_container_tcp_tls_port: 6697
+yggstack_container_tcp_port: ""
 
 # A list of additional container networks that the container would be connected to.
 # The role does not create these networks, so make sure they already exist.
@@ -81,10 +73,6 @@ yggstack_container_labels_traefik_entrypoints: irc-secure
 yggstack_container_labels_traefik_tls: "{{ yggstack_container_labels_traefik_entrypoints != 'irc' }}"
 yggstack_container_labels_traefik_tls_certResolver: default  # noqa var-naming
 
-# Specify `serversTransport` for TCP router
-# See: https://doc.traefik.io/traefik/reference/routing-configuration/tcp/serverstransport/
-yggstack_container_labels_traefik_loadbalancer_serverstransport: ""
-
 # yggstack_container_labels_additional_labels contains a multiline string with additional labels to add to the container label file.
 # See `../templates/labels.j2` for details.
 # To add your own custom labels, use `yggstack_container_labels_additional_labels_custom`
@@ -96,9 +84,6 @@ yggstack_container_labels_traefik_loadbalancer_serverstransport: ""
 yggstack_container_labels_additional_labels: "{{ yggstack_container_labels_additional_labels_auto + yggstack_container_labels_additional_labels_custom }}"
 yggstack_container_labels_additional_labels_auto: []
 yggstack_container_labels_additional_labels_custom: []
-
-# Specify the size of the container's tmpfs volume
-yggstack_container_tmpfs_tmp_size: 128m
 
 # A list of extra arguments to pass to the container (`docker create` command)
 yggstack_container_extra_arguments: "{{ yggstack_container_extra_arguments_auto + yggstack_container_extra_arguments_custom }}"
@@ -116,118 +101,6 @@ yggstack_systemd_wanted_services_list: "{{ yggstack_systemd_wanted_services_list
 yggstack_systemd_wanted_services_list_default: []
 yggstack_systemd_wanted_services_list_auto: []
 yggstack_systemd_wanted_services_list_custom: []
-
-yggstack_database_mysql_hostname: ""
-yggstack_database_mysql_port: 3306
-yggstack_database_mysql_username: yggstack
-yggstack_database_mysql_password: ""
-yggstack_database_name_history: yggstack_history
-
-# Control if custom configuration file is used
-# Set to `true` to avoid mounting the default ircd.yaml.j2
-yggstack_config_custom_enabled: false
-
-# Control if PROXY protocol is enabled for the end user's IP being passed through to Yggstack
-# See: https://github.com/yggstackchat/yggstack/blob/master/docs/MANUAL.md#reverse-proxies
-yggstack_config_proxy_enabled: true
-
-# Specify the name of the network in a human-readable name that identifies your network without spaces or special characters
-yggstack_config_network_name: ""
-
-# Specify the server name
-# By default it is set to the domain name
-yggstack_config_server_name: "{{ yggstack_hostname }}"
-
-# Specify the valid TLS certificate
-yggstack_config_server_listeners_standard_tls_cert: ""
-yggstack_config_server_listeners_standard_tls_key: ""
-
-# Specify the shared password (the IRC `PASS` command) to connect to the server
-# It can be created by running `yggstack genpasswd` or `htpasswd -nbB '' PLAIN_PASSWORD_HERE | tr -d ':\n'`
-yggstack_config_server_password: ""
-
-# Control if IP cloaking is enabled
-yggstack_config_server_ipcloaking_enabled: true
-
-# Specify the fake TLD at the end of the hostname for cloaked IPs
-yggstack_config_server_ipcloaking_netname: irc
-
-# Control if users can register new accounts for themselves
-yggstack_config_accounts_registration_enabled: false
-
-# Control if authenticatting with SASL only is allowed
-yggstack_config_accounts_skipserverpassword: "{{ true if yggstack_config_server_password != '' }}"
-
-# Control if logging in to accounts via the PASS command is enabled
-yggstack_config_accounts_loginviapasscommand: "{{ true if yggstack_config_server_password != '' }}"
-
-# Control if vhosts are allowed
-yggstack_config_accounts_vhosts_enabled: true
-
-# Specify modes that are set when new channels are created
-yggstack_config_channels_defaultmodes: +ntC
-
-# Control if users can register new channels
-yggstack_config_channels_registration_enabled: true
-
-# Control if only operators can register new channels
-yggstack_config_channels_registration_operatoronly: false
-
-# Specify the default operator name
-yggstack_config_opers_adminname: admin
-
-# Specify IRC operator ("oper", "ircop") password hash
-# This is a random value, and should be replaced with the one which can be created by running `yggstack genpasswd` or `htpasswd -nbB '' PLAIN_PASSWORD_HERE | tr -d ':\n'`
-yggstack_config_opers_admin_password: "$2a$04$0123456789abcdef0123456789abcdef0123456789abcdef01234"
-
-# Specify a log level
-# Valid values: debug, error, info, warn
-yggstack_config_logging_level: info
-
-# Control if persistent history is saved to a MySQL database
-yggstack_config_datastore_mysql_enabled: false
-
-# Specify default language to use for new clients
-yggstack_config_languages_default: en
-
-# Control if fakelag to prevent clients from spamming commands too rapidly is enabled
-yggstack_config_fakelag_enabled: true
-
-# Control if the roleplay commands are allowed
-yggstack_config_roleplay_enabled: false
-
-# Control if messages are stored for later playback
-# Before enabling it, make sure to understand its consequence from the viewpoint of laws like GDPR
-# Note this is automatically set to `true` if `yggstack_config_history_persistent_enabled` is set to true
-yggstack_config_history_enabled: "{{ yggstack_config_history_persistent_enabled }}"
-
-# Control if history messages is stored in a persistent database
-yggstack_config_history_persistent_enabled: false
-
-# Control if unregistered channel messages is stored in the persistent database
-yggstack_config_history_persistent_unregisteredchannels: false
-
-# Default Yggstack configuration template which covers the generic use case.
-# You can customize it by controlling the various variables inside it.
-#
-# For a more advanced customization, you can extend the default (see `yggstack_configuration_yaml`)
-# or completely replace this variable with your own template.
-yggstack_configuration_yaml: "{{ lookup('template', 'templates/ircd.yaml.j2') }}"
-
-yggstack_configuration_extension_yaml: |
-  # Your custom YAML configuration for Yggstack goes here.
-  # This configuration extends the default starting configuration (`yggstack_configuration_yaml`).
-  #
-  # You can override individual variables from the default configuration, or introduce new ones.
-  #
-  # If you need something more special, you can take full control by
-  # completely redefining `yggstack_configuration_yaml`.
-
-yggstack_configuration_extension: "{{ yggstack_configuration_extension_yaml | from_yaml if yggstack_configuration_extension_yaml | from_yaml is mapping else {} }}"
-
-# Holds the final Yggstack configuration (a combination of the default and its extension).
-# You most likely don't need to touch this variable. Instead, see `yggstack_configuration_yaml`.
-yggstack_configuration: "{{ yggstack_configuration_yaml | from_yaml | combine(yggstack_configuration_extension, recursive=True) }}"
 
 # Specify the timezone
 yggstack_environment_variables_tz: UTC

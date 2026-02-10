@@ -30,10 +30,6 @@ traefik.tcp.routers.{{ yggstack_identifier }}.tls.certResolver={{ yggstack_conta
 
 traefik.tcp.services.{{ yggstack_identifier }}.loadbalancer.server.port={{ yggstack_container_tcp_port }}
 
-{% if yggstack_config_proxy_enabled %}
-traefik.tcp.services.{{ yggstack_identifier }}.loadbalancer.serversTransport={{ yggstack_container_labels_traefik_loadbalancer_serverstransport }}
-{% endif %}
-
 {% endif %}
 
 {% for arg in yggstack_container_labels_additional_labels %}

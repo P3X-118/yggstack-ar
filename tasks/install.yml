@@ -26,15 +26,6 @@
     - env
     - labels
 
-- name: Ensure Yggstack configuration file installed
-  when: "not yggstack_config_custom_enabled | bool"
-  ansible.builtin.copy:
-    content: "{{ yggstack_configuration | to_nice_yaml(indent=2, width=999999) }}"
-    dest: "{{ yggstack_base_path }}/ircd.yaml"
-    mode: "0640"
-    owner: "{{ yggstack_uid }}"
-    group: "{{ yggstack_gid }}"
-
 - name: Ensure Yggstack container image is pulled via community.docker.docker_image
   when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module'
   community.docker.docker_image:

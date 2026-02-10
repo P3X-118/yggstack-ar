@@ -8,30 +8,8 @@
   ansible.builtin.fail:
     msg: >-
       You need to define a required configuration setting (`{{ item }}`).
-  when: "item.when | bool and lookup('vars', item.name, default='') | string | length == 0"
+  when: "lookup('vars', item, default='') | string | length == 0"
   with_items:
-    - { "name": "yggstack_uid", when: true }
-    - { "name": "yggstack_gid", when: true }
-    - { "name": "yggstack_hostname", when: true }
-    - { "name": "yggstack_container_network", when: true }
-    - { "name": "yggstack_config_network_name", when: "{{ not yggstack_config_custom_enabled }}" }
-
-- name: Fail if required Yggstack + MySQL integration settings not defined
-  ansible.builtin.fail:
-    msg: >-
-      You need to define a required configuration setting (`{{ item }}`) when `yggstack_config_datastore_mysql_enabled` is set to `true`
-  when: "yggstack_config_datastore_mysql_enabled and lookup('vars', item, default='') | string | length == 0"
-  with_items:
-    - yggstack_database_mysql_hostname
-    - yggstack_database_mysql_password
-
-- name: Run if Traefik is enabled
-  when: yggstack_container_labels_traefik_enabled | bool
-  block:
-    - name: Fail if Traefik settings required for Yggstack are not defined
-      ansible.builtin.fail:
-        msg: >-
-          You need to define a required configuration setting (`{{ item }}`).
-      when: "lookup('vars', item, default='') | string | length == 0"
-      with_items:
-        - yggstack_container_labels_traefik_hostname
+    - yggstack_uid
+    - yggstack_gid
+    - yggstack_container_network
