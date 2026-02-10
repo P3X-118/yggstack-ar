@@ -29,7 +29,6 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --log-driver=none \
       --user={{ yggstack_uid }}:{{ yggstack_gid }} \
       --cap-drop=ALL \
-      --read-only \
       --network={{ yggstack_container_network }} \
       {% if yggstack_container_tcp_host_bind_port and not yggstack_container_labels_traefik_enabled %}
       -p {{ yggstack_container_tcp_host_bind_port }}:{{ yggstack_container_tcp_port }} \
