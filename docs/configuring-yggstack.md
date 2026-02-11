@@ -18,11 +18,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Setting up Yggstack
 
-This is an [Ansible](https://www.ansible.com/) role which installs [Yggstack](https://yggstack.chat/) to run as a [Docker](https://www.docker.com/) container wrapped in a systemd service.
+This is an [Ansible](https://www.ansible.com/) role which installs [Yggstack](https://github.com/yggdrasil-network/yggstack) to run as a [Docker](https://www.docker.com/) container wrapped in a systemd service.
 
-Yggstack is a modern IRCd (IRC server software) written in Go.
+Yggstack is a SOCKS5 proxy server and TCP port forwarder for [Yggdrasil](https://yggdrasil-network.github.io), an early-stage implementation of a fully end-to-end encrypted IPv6 network.
 
-See the project's [documentation](https://yggstack.chat/about) to learn what Yggstack does and why it might be useful to you.
+See the project's [documentation](https://github.com/yggdrasil-network/yggstack/blob/develop/README.md) to learn what Yggstack does and why it might be useful to you.
 
 ## Adjusting the playbook configuration
 
@@ -52,13 +52,7 @@ There are some additional things you may wish to configure about the service.
 
 Take a look at:
 
-- [`defaults/main.yml`](../defaults/main.yml) for some variables that you can customize via your `vars.yml` file. You can override settings (even those that don't have dedicated playbook variables) using the `yggstack_environment_variables_additional_variables` variable. See [this section](https://github.com/yggstackchat/yggstack/blob/master/docs/MANUAL.md#environment-variables) on the manual for details.
-
-The role is configured to mount [`ircd.yaml`](../templates/ircd.yaml.j2) onto the container. If you wish to mount and use yours instead, add the following configuration to your `vars.yml` file to avoid using the default configuration file:
-
-```yaml
-yggstack_config_custom_enabled: true
-```
+- [`defaults/main.yml`](../defaults/main.yml) for some variables that you can customize via your `vars.yml` file.
 
 ## Installing
 
@@ -72,26 +66,35 @@ If you use the MASH playbook, the shortcut commands with the [`just` program](ht
 
 ## Usage
 
-After running the command for installation, Yggstack becomes available at the specified hostname like `ircs://example.com:6697`.
+After running the command for installation, Yggstack becomes available at the IPv6 address which the service generates for you. The IPv6 address, its subnet, and your public key have been been logged to the console logs on the startup. The configuration file (`yggdrasil.conf`) can be found in `yggstack_data_path`.
 
-To get started, log in to the server with an IRC client. Since the instance is not secured with a password, you might want to consider to set the shared password with `yggstack_config_server_password` to authenticate who can log in to the instance.
+Consult [this page](https://yggdrasil-network.github.io/configuration.html) on the official documentation for details about the configurations.
 
-The account registration is disabled by default. To let users register their own accounts, you need to enable it by setting `yggstack_config_accounts_registration_enabled` to `true`.
+Since there does not exist a "bootstrap" peer for the Yggdrasil Network (see [this section](https://yggdrasil-network.github.io/faq.html#ive-just-installed-yggdrasil-and-i-cant-ping-anyone-what-have-i-missed)), you need to configure the Yggdrasil node to have it connect to a peer. If you do not have one, you can try [public peers](https://github.com/yggdrasil-network/public-peers).
 
-Refer to [`MANUAL.md`](https://github.com/yggstackchat/yggstack/blob/stable/docs/MANUAL.md) for the instruction about configuring the server. You might also want to have a look at [`USERGUIDE.md`](https://github.com/yggstackchat/yggstack/blob/stable/docs/USERGUIDE.md#introduction) for general information (what IRC is, how you can use the server with an IRC client, etc.)
+See [this section](https://github.com/yggdrasil-network/yggstack/blob/develop/README.md#run-yggstack) on the documentation about how to use Yggstack (exposing services, etc.)
+
+For example, you can expose network services (like a web server) listening on local port 8080 to Yggdrasil network address at port 80 by adding the following configuration to your `vars.yml` file:
+
+```yaml
+yggstack_process_extra_arguments_custom:
+  - -remote-tcp 80:127.0.0.1:8080
+```
+
+Please note that you also need to [install Yggdrasil on your local machine](https://yggdrasil-network.github.io/installation.html) and establish connection between the remote node and the local one (directly or via a public peer), in order to connect to the remote node.
+
+After configuring Yggdrasil on your computer, you can open the URL like `http://[2001:0db8:85a3:0000:0000:8a2e:0370:7334]/` with a web browser, and the browser connects to the web server via the Yggdrasil network. Since Yggdrasil Network is end-to-end encrypted by default, you can ignore the message about insecure connection.
 
 ## Troubleshooting
 
-FAQs are available at <https://github.com/yggstackchat/yggstack/blob/master/docs/MANUAL.md#frequently-asked-questions>.
+FAQs are available at <https://yggdrasil-network.github.io/faq.html>.
 
 ### Check the service's logs
 
 You can find the logs in [systemd-journald](https://www.freedesktop.org/software/systemd/man/systemd-journald.service.html) by logging in to the server with SSH and running `journalctl -fu yggstack` (or how you/your playbook named the service, e.g. `mash-yggstack`).
 
-#### Increase logging verbosity
+## References
 
-If you want to increase the verbosity, add the following configuration to your `vars.yml` file:
-
-```yaml
-yggstack_config_logging_level: debug
-```
+- <https://yggdrasil-network.github.io/about.html> — Basic concepts about Yggdrasil Network
+- <https://yggdrasil-network.github.io/services.html>
+- <https://www.complete.org/yggdrasil/>

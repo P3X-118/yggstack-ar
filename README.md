@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Yggstack Ansible role
 
-This is an [Ansible](https://www.ansible.com/) role which installs [Yggstack](https://yggstack.chat/) to run as a [Docker](https://www.docker.com/) container wrapped in a systemd service.
+This is an [Ansible](https://www.ansible.com/) role which installs [Yggstack](https://github.com/yggdrasil-network/yggstack) to run as a [Docker](https://www.docker.com/) container wrapped in a systemd service.
 
 This role *implicitly* depends on:
 
