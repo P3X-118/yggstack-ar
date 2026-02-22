@@ -14,9 +14,9 @@
 - name: Notify if Yggstack configuration file exists
   when: yggstack_conf_stat.stat.exists | bool
   ansible.builtin.set_fact:
-    devture_playbook_runtime_messages_list: |
+    playbook_runtime_messages: |
       {{
-        devture_playbook_runtime_messages_list | default([])
+        playbook_runtime_messages | default([])
         +
         [
           "Your Yggstack configuration file already exists at `" + yggstack_data_path + "/" + yggstack_config_filename + "`. Edit the file or you can remove it if it is no longer needed."
@@ -29,7 +29,7 @@
     - name: Run Yggstack with "genconf" option
       ansible.builtin.command:
         cmd: |-
-          {{ devture_systemd_docker_base_host_command_docker }} run --rm
+          {{ sysd_docker_host_command }} run --rm
           --user={{ yggstack_uid }}:{{ yggstack_gid }}
           {{ yggstack_container_image }}
           -genconf

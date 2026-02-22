@@ -98,7 +98,7 @@ yggstack_process_extra_arguments_custom: []
 
 # List of systemd services that the Yggstack systemd service depends on
 yggstack_systemd_required_services_list: "{{ yggstack_systemd_required_services_list_default + yggstack_systemd_required_services_list_auto + yggstack_systemd_required_services_list_custom }}"
-yggstack_systemd_required_services_list_default: "{{ [devture_systemd_docker_base_docker_service_name] if devture_systemd_docker_base_docker_service_name else [] }}"
+yggstack_systemd_required_services_list_default: "{{ [sysd_docker_service] if sysd_docker_service else [] }}"
 yggstack_systemd_required_services_list_auto: []
 yggstack_systemd_required_services_list_custom: []
 
